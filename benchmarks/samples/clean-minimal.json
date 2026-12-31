@@ -1,0 +1,54 @@
+{
+  "tools": [
+    {
+      "name": "list_tables",
+      "description": "List tables and views in a schema.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "schema": {
+            "type": "string",
+            "default": "public"
+          }
+        }
+      }
+    },
+    {
+      "name": "describe_table",
+      "description": "Return column names, types, nullability, and indexes for a table.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "table": { "type": "string" },
+          "schema": { "type": "string", "default": "public" }
+        },
+        "required": ["table"]
+      }
+    },
+    {
+      "name": "run_query",
+      "description": "Execute a read-only SQL SELECT query.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": { "type": "string" },
+          "limit": { "type": "integer", "default": 100 },
+          "format": { "type": "string", "enum": ["rows", "csv", "json"], "default": "rows" }
+        },
+        "required": ["sql"]
+      }
+    },
+    {
+      "name": "explain_query",
+      "description": "Return the EXPLAIN query plan without modifying data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sql": { "type": "string" },
+          "analyze": { "type": "boolean", "default": false }
+        },
+        "required": ["sql"]
+      }
+    }
+  ]
+}

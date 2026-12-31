@@ -1,0 +1,149 @@
+{
+  "tools": [
+    {
+      "name": "jira_search_issues",
+      "description": "Execute a JQL query against Jira Cloud or Data Center to search issues, epics, stories, and bugs. Remember to bound your query with a project key or updated date clause so results return quickly and avoid hitting gateway timeouts on large enterprise instances with hundreds of thousands of archived issues.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Jira Search Request",
+        "type": "object",
+        "properties": {
+          "cloudId": {
+            "type": "string",
+            "title": "Atlassian Cloud ID",
+            "description": "Unique Atlassian site UUID identifying the target Jira workspace instance.",
+            "examples": ["a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
+          },
+          "jql": {
+            "type": "string",
+            "description": "Valid Jira Query Language expression used to filter matching issues."
+          },
+          "expand": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional Jira expansion keys such as changelog or renderedFields."
+          },
+          "maxResults": {
+            "type": "integer",
+            "description": "Maximum number of issues returned in a single page response."
+          },
+          "filterTree": {
+            "type": "object",
+            "description": "Structured boolean filter tree converted to JQL on the server.",
+            "properties": {
+              "group": {
+                "type": "object",
+                "properties": {
+                  "clauses": {
+                    "type": "object",
+                    "properties": {
+                      "condition": {
+                        "type": "object",
+                        "properties": {
+                          "operator": {
+                            "type": "string",
+                            "description": "Comparison operator. Must be one of: 'eq', 'neq', 'in', 'contains', 'gt', 'lt'."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": ["cloudId", "jql"]
+      }
+    },
+    {
+      "name": "jira_create_issue",
+      "description": "Create a new Jira issue in the specified project using structured Atlassian Document Format (ADF) for rich text descriptions.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Jira Create Issue",
+        "type": "object",
+        "properties": {
+          "cloudId": {
+            "type": "string",
+            "title": "Atlassian Cloud ID",
+            "description": "Unique Atlassian site UUID identifying the target Jira workspace instance."
+          },
+          "projectKey": {
+            "type": "string",
+            "description": "Short uppercase Jira project key such as ENG or OPS.",
+            "examples": ["ENG", "PLATFORM"]
+          },
+          "issueType": {
+            "type": "string",
+            "description": "Issue type name. Allowed values: 'Task', 'Bug', 'Story', 'Epic', 'Subtask'."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Concise one-line summary of the Jira issue."
+          },
+          "priority": {
+            "type": "string",
+            "description": "Issue priority level. One of: 'Highest', 'High', 'Medium', 'Low', 'Lowest'."
+          },
+          "customFields": {
+            "type": "object",
+            "description": "Map of customfield_ID keys to JSON values.",
+            "required": []
+          }
+        },
+        "required": ["cloudId", "projectKey", "issueType", "summary"]
+      }
+    },
+    {
+      "name": "confluence_get_page",
+      "description": "Fetch a Confluence page's metadata, version number, and body content in storage or Markdown format.",
+      "inputSchema": {
+        "title": "Get Confluence Page",
+        "$comment": "Synced from Confluence REST API v2",
+        "type": "object",
+        "properties": {
+          "cloudId": {
+            "type": "string",
+            "description": "Unique Atlassian site UUID identifying the target Jira workspace instance."
+          },
+          "pageId": {
+            "type": "string",
+            "description": "Numeric Confluence page identifier."
+          },
+          "bodyFormat": {
+            "type": "string",
+            "description": "Returned body representation. Valid values: 'markdown', 'storage', 'atlas_doc_format'."
+          }
+        },
+        "required": ["cloudId", "pageId"]
+      }
+    },
+    {
+      "name": "jira_transition_issue",
+      "description": "Transition a Jira issue to a new workflow status such as In Progress, In Review, or Done.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cloudId": {
+            "type": "string",
+            "description": "Unique Atlassian site UUID identifying the target Jira workspace instance."
+          },
+          "issueKey": {
+            "type": "string",
+            "description": "Issue key in PROJECT-123 format."
+          },
+          "transitionId": {
+            "type": "string",
+            "description": "Numeric workflow transition identifier."
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Optional resolution name. Options: 'Done', 'WontDo', 'Duplicate', 'CannotReproduce'."
+          }
+        },
+        "required": ["cloudId", "issueKey", "transitionId"]
+      }
+    }
+  ]
+}

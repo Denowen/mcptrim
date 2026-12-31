@@ -1,0 +1,96 @@
+name: 'mcptrim — MCP tools/list Token Budget Check'
+description: 'Audit MCP tools/list JSON files for token bloat, enforce token budgets in CI, and write a Markdown summary to GITHUB_STEP_SUMMARY.'
+author: 'Denowen'
+
+branding:
+  icon: 'scissors'
+  color: 'blue'
+
+inputs:
+  file:
+    description: 'Path to the MCP tools/list JSON file to audit.'
+    required: true
+  max-tokens:
+    description: 'Fail if total tokens exceed this budget.'
+    required: false
+    default: ''
+  max-tool-tokens:
+    description: 'Fail if any single tool exceeds this token limit.'
+    required: false
+    default: ''
+  fail-on:
+    description: 'Fail on lint findings of this severity or higher: error | warning | none.'
+    required: false
+    default: 'none'
+  tokenizer:
+    description: 'Tokenizer ID: o200k_base | cl100k_base | claude_approx | gemini_approx.'
+    required: false
+    default: 'o200k_base'
+  write-summary:
+    description: 'Write the Markdown audit report to GITHUB_STEP_SUMMARY.'
+    required: false
+    default: 'true'
+
+outputs:
+  total-tokens:
+    description: 'Total token count before trimming.'
+    value: ${{ steps.audit.outputs.total-tokens }}
+  trimmed-tokens:
+    description: 'Total token count after safe lossless trimming.'
+    value: ${{ steps.audit.outputs.trimmed-tokens }}
+  savings-percent:
+    description: 'Percentage of tokens saved by safe lossless trimming.'
+    value: ${{ steps.audit.outputs.savings-percent }}
+  grade:
+    description: 'Health grade (A-F).'
+    value: ${{ steps.audit.outputs.grade }}
+  findings-count:
+    description: 'Total number of bloat rule findings.'
+    value: ${{ steps.audit.outputs.findings-count }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run mcptrim audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.file }}
+        INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
+        INPUT_MAX_TOOL_TOKENS: ${{ inputs.max-tool-tokens }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_TOKENIZER: ${{ inputs.tokenizer }}
+        INPUT_WRITE_SUMMARY: ${{ inputs.write-summary }}
+      run: |
+        set -euo pipefail
+        ARGS=(check "$INPUT_FILE" --tokenizer "$INPUT_TOKENIZER" --fail-on "$INPUT_FAIL_ON")
+        if [[ -n "$INPUT_MAX_TOKENS" ]]; then
+          ARGS+=(--max-tokens "$INPUT_MAX_TOKENS")
+        fi
+        if [[ -n "$INPUT_MAX_TOOL_TOKENS" ]]; then
+          ARGS+=(--max-tool-tokens "$INPUT_MAX_TOOL_TOKENS")
+        fi
+
+        if [[ -f "${{ github.action_path }}/dist/cli.js" ]]; then
+          CLI=(node "${{ github.action_path }}/dist/cli.js")
+        else
+          CLI=(npx --yes mcptrim@0.1.0)
+        fi
+
+        JSON_REPORT=$("${CLI[@]}" check "$INPUT_FILE" --tokenizer "$INPUT_TOKENIZER" --format json)
+        echo "$JSON_REPORT" | node -e "
+          const fs = require('fs');
+          const r = JSON.parse(fs.readFileSync(0, 'utf8'));
+          const out = process.env.GITHUB_OUTPUT;
+          fs.appendFileSync(out, 'total-tokens=' + r.summary.totalTokens + '\n');
+          fs.appendFileSync(out, 'trimmed-tokens=' + r.trim.afterTokens + '\n');
+          fs.appendFileSync(out, 'savings-percent=' + r.trim.savingsPercent + '\n');
+          fs.appendFileSync(out, 'grade=' + r.summary.grade + '\n');
+          fs.appendFileSync(out, 'findings-count=' + r.summary.totalFindings + '\n');
+        "
+
+        if [[ "$INPUT_WRITE_SUMMARY" == "true" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          "${CLI[@]}" check "$INPUT_FILE" --tokenizer "$INPUT_TOKENIZER" --format markdown >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        "${CLI[@]}" "${ARGS[@]}" --no-color

@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: CLI smoke test
+        run: |
+          node dist/cli.js --version
+          node dist/cli.js check benchmarks/samples/clean-minimal.json --max-tokens 5000
+          node dist/cli.js trim benchmarks/samples/github-bloated.json --stats > /dev/null
+          node dist/cli.js check benchmarks/samples/github-bloated.json --format sarif > /dev/null

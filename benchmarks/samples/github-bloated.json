@@ -1,0 +1,373 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "search_issues_and_prs",
+        "description": "Search across issues and pull requests in one or more GitHub repositories using advanced filtering, sorting, pagination, label matching, milestone filtering, author handles, review states, and date windows. Note that this endpoint applies GitHub Search API qualifiers automatically and may return slightly cached results during high traffic periods. Always prefer passing explicit repository owner and name values whenever possible to stay within secondary rate limits and avoid broad organization-wide scans that can take several seconds to complete or hit pagination caps.",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://example.com/schemas/search_issues_and_prs.json",
+          "title": "Search Issues and Pull Requests Input",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "title": "Repository Owner",
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash.",
+              "examples": ["modelcontextprotocol", "denowen"]
+            },
+            "repo": {
+              "title": "Repository Name",
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix.",
+              "examples": ["mcptrim"]
+            },
+            "query": {
+              "title": "Query String",
+              "type": "string",
+              "description": "Free-text search keywords or GitHub search qualifiers to match against issue titles and bodies."
+            },
+            "state": {
+              "type": "string",
+              "description": "Filter by issue state. Must be one of: 'open', 'closed', or 'all'."
+            },
+            "sort": {
+              "type": "string",
+              "description": "Field to sort results by. Allowed values: 'created', 'updated', 'comments', 'reactions', 'best-match'."
+            },
+            "direction": {
+              "type": "string",
+              "description": "Sort direction. Options: 'asc' | 'desc'."
+            },
+            "labels": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Filter to items containing all of these label names."
+            },
+            "exclude_labels": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Exclude items containing any of these label names."
+            },
+            "assignee": {
+              "type": "string",
+              "description": "Filter by assigned GitHub username or 'none'."
+            },
+            "author": {
+              "type": "string",
+              "description": "Filter by the GitHub username of the issue or pull request author."
+            },
+            "mentioned": {
+              "type": "string",
+              "description": "Filter by a GitHub username mentioned in the thread."
+            },
+            "commenter": {
+              "type": "string",
+              "description": "Filter by a GitHub username who commented on the thread."
+            },
+            "milestone": {
+              "type": "string",
+              "description": "Milestone title or number to filter matching items."
+            },
+            "review_state": {
+              "type": "string",
+              "description": "Pull request review filter. One of: 'approved', 'changes_requested', 'review_required', 'none'."
+            },
+            "draft": {
+              "type": "boolean",
+              "description": "Filter pull requests by draft status.",
+              "readOnly": false
+            },
+            "merged": {
+              "type": "boolean",
+              "description": "Filter pull requests by whether they have been merged."
+            },
+            "locked": {
+              "type": "boolean",
+              "description": "Whether to include only locked or unlocked conversations."
+            },
+            "base_branch": {
+              "type": "string",
+              "description": "Target base branch name for pull requests."
+            },
+            "head_branch": {
+              "type": "string",
+              "description": "Source head branch name for pull requests."
+            },
+            "created_after": {
+              "type": "string",
+              "description": "ISO 8601 timestamp lower bound for creation date."
+            },
+            "created_before": {
+              "type": "string",
+              "description": "ISO 8601 timestamp upper bound for creation date."
+            },
+            "updated_after": {
+              "type": "string",
+              "description": "ISO 8601 timestamp lower bound for last update."
+            },
+            "page": {
+              "type": "integer",
+              "description": "Page number for paginated API responses starting from 1."
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "Maximum number of items returned per page (1 to 100)."
+            },
+            "include_comments": {
+              "type": "boolean",
+              "description": "When true, embeds recent comments in each result item."
+            },
+            "filters": {
+              "type": "object",
+              "description": "Advanced nested query rules combined with logical AND.",
+              "properties": {
+                "scope": {
+                  "type": "object",
+                  "properties": {
+                    "repository": {
+                      "type": "object",
+                      "properties": {
+                        "visibility": {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": "string",
+                              "description": "Repository visibility. One of: 'public', 'private', 'internal'."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "required": ["query"]
+        }
+      },
+      {
+        "name": "get_pull_request",
+        "description": "Fetch full metadata, mergeability status, CI summary, and diff statistics for a single pull request.",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "title": "Get Pull Request",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "title": "Repository Owner",
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "title": "Repository Name",
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "pull_number": {
+              "type": "integer",
+              "description": "Numeric pull request identifier within the repository.",
+              "examples": [42]
+            },
+            "include_comments": {
+              "type": "boolean",
+              "description": "When true, embeds recent comments in each result item."
+            }
+          },
+          "required": ["owner", "repo", "pull_number"]
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "Create a new issue in a GitHub repository. Use this when the user explicitly requests opening a bug report, feature request, or tracked engineering task. Do not use this tool to post comments on existing issues or to open pull requests; use the dedicated comment or pull request tools instead. Be careful to include concise reproduction steps and appropriate labels whenever they are known ahead of time so maintainers can triage quickly.",
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "title": "Create Issue Input",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "title": "Repository Owner",
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "title": "Repository Name",
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "title": {
+              "type": "string",
+              "description": "Short, descriptive issue title summarizing the task or bug."
+            },
+            "body": {
+              "type": "string",
+              "description": "Markdown body containing details, reproduction steps, or acceptance criteria."
+            },
+            "labels": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Filter to items containing all of these label names."
+            }
+          },
+          "required": ["owner", "repo", "title"]
+        }
+      },
+      {
+        "name": "list_repository_branches",
+        "description": "List branches in a repository along with their latest commit SHA and protection status.   \n\n\n\nSupports optional pagination.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "page": {
+              "type": "integer",
+              "description": "Page number for paginated API responses starting from 1."
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "Maximum number of items returned per page (1 to 100)."
+            },
+            "protected": {
+              "type": "boolean",
+              "description": ""
+            }
+          },
+          "required": ["owner", "repo"]
+        }
+      },
+      {
+        "name": "get_file_contents",
+        "description": "Retrieve the decoded content of a file or directory listing from a GitHub repository at a specific branch, tag, or commit SHA.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "path": {
+              "type": "string",
+              "description": "POSIX-style path to the file or directory relative to repository root.",
+              "examples": ["src/index.ts", "README.md"]
+            },
+            "ref": {
+              "type": "string",
+              "description": "Branch, tag, or commit SHA to read from."
+            },
+            "format": {
+              "type": "string",
+              "description": "Response format. Valid values: 'raw', 'json', 'base64'."
+            }
+          },
+          "required": ["owner", "repo", "path"]
+        }
+      },
+      {
+        "name": "merge_pull_request",
+        "description": "Merge an approved pull request into its base branch using merge, squash, or rebase strategy.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "pull_number": {
+              "type": "integer",
+              "description": "Numeric pull request identifier within the repository."
+            },
+            "merge_method": {
+              "type": "string",
+              "description": "Merge strategy to apply. Must be one of: 'merge', 'squash', 'rebase'."
+            },
+            "commit_title": {
+              "type": "string",
+              "description": "Optional custom commit title for the merge commit."
+            }
+          },
+          "required": ["owner", "repo", "pull_number"]
+        }
+      },
+      {
+        "name": "list_workflow_runs",
+        "description": "List recent GitHub Actions workflow runs with status, conclusion, branch, and timing details.",
+        "inputSchema": {
+          "title": "List Workflow Runs",
+          "$comment": "Auto-generated from OpenAPI spec v3",
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "status": {
+              "type": "string",
+              "description": "Filter by run status. Allowed values: 'queued', 'in_progress', 'completed', 'failure', 'success'."
+            },
+            "branch": {
+              "type": "string",
+              "description": "Filter runs to a specific git branch name."
+            },
+            "page": {
+              "type": "integer",
+              "description": "Page number for paginated API responses starting from 1."
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "Maximum number of items returned per page (1 to 100)."
+            }
+          },
+          "required": ["owner", "repo"]
+        }
+      },
+      {
+        "name": "add_issue_comment",
+        "description": "Post a Markdown comment on an existing issue or pull request thread.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "owner": {
+              "type": "string",
+              "description": "The GitHub username or organization slug that owns the target repository. Case-insensitive, no leading slash."
+            },
+            "repo": {
+              "type": "string",
+              "description": "The name of the repository without the .git suffix or owner prefix."
+            },
+            "issue_number": {
+              "type": "integer",
+              "description": "Issue or pull request number to comment on."
+            },
+            "body": {
+              "type": "string",
+              "description": "Markdown comment content to post on the thread. Keep it concise, constructive, and free of secrets or personal access tokens before submitting to public repositories."
+            }
+          },
+          "required": ["owner", "repo", "issue_number", "body"]
+        }
+      }
+    ]
+  }
+}

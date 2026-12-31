@@ -1,0 +1,108 @@
+{
+  "tools": [
+    {
+      "name": "browser_navigate",
+      "description": "Navigate the active browser tab to an absolute HTTP or HTTPS URL and wait until the selected page lifecycle event completes.",
+      "inputSchema": {
+        "title": "Browser Navigate",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full destination URL including protocol scheme (http:// or https://).",
+            "examples": ["https://example.com"]
+          },
+          "waitUntil": {
+            "type": "string",
+            "description": "Lifecycle event to await before returning. Must be one of: 'load', 'domcontentloaded', 'networkidle', 'commit'."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "Maximum duration in milliseconds to wait for the browser operation before failing."
+          }
+        },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "browser_click",
+      "description": "Click a DOM element identified by a CSS selector, ARIA role selector, or accessibility snapshot ref. Before calling this tool on complex single-page applications, ensure the target element is visible and unobstructed by modal overlays, cookie banners, or sticky headers to avoid intercepted click errors.",
+      "inputSchema": {
+        "title": "Browser Click",
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, XPath, or accessibility ref identifying the target element on the current page."
+          },
+          "button": {
+            "type": "string",
+            "description": "Mouse button to click. Allowed values: 'left', 'right', 'middle'."
+          },
+          "clickCount": {
+            "type": "integer",
+            "description": "Number of consecutive clicks to perform (1 for single click, 2 for double click)."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "Maximum duration in milliseconds to wait for the browser operation before failing."
+          }
+        },
+        "required": ["selector"]
+      }
+    },
+    {
+      "name": "browser_fill",
+      "description": "Clear an input or textarea element and type the provided text value.",
+      "inputSchema": {
+        "title": "Browser Fill",
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, XPath, or accessibility ref identifying the target element on the current page."
+          },
+          "value": {
+            "type": "string",
+            "description": "Text string to enter into the input control."
+          },
+          "submit": {
+            "type": "boolean",
+            "description": "When true, presses Enter after filling the field."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "Maximum duration in milliseconds to wait for the browser operation before failing."
+          }
+        },
+        "required": ["selector", "value"]
+      }
+    },
+    {
+      "name": "browser_screenshot",
+      "description": "Capture a screenshot of the current viewport, full page, or a specific DOM element.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string",
+            "description": "CSS selector, XPath, or accessibility ref identifying the target element on the current page."
+          },
+          "format": {
+            "type": "string",
+            "description": "Image encoding format. Options: 'png' | 'jpeg' | 'webp'."
+          },
+          "fullPage": {
+            "type": "boolean",
+            "description": "Capture the full scrollable page instead of only the visible viewport."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "description": "Maximum duration in milliseconds to wait for the browser operation before failing."
+          }
+        },
+        "required": []
+      }
+    }
+  ]
+}

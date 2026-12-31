@@ -1,0 +1,71 @@
+{
+  "name": "mcptrim",
+  "version": "0.1.0",
+  "description": "MCP tools/list token bloat auditor, linter & safe schema minifier — 100% client-side web app, CLI, and GitHub Action.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Denowen",
+  "homepage": "https://denowen.github.io/mcptrim/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Denowen/mcptrim.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Denowen/mcptrim/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tokens",
+    "token-bloat",
+    "json-schema",
+    "llm",
+    "cli",
+    "linter",
+    "minifier",
+    "developer-tools",
+    "github-action",
+    "context-window"
+  ],
+  "bin": {
+    "mcptrim": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "action.yml"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build:web": "vite build",
+    "build:cli": "node scripts/build-cli.mjs",
+    "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
+    "build": "npm run build:web && npm run build:cli && npm run build:types",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "gpt-tokenizer": "^2.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
