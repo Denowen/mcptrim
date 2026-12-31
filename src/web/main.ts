@@ -107,7 +107,7 @@ export function mountApp(root: HTMLElement): void {
             </svg>
           </div>
           <div>
-            <h1 class="brand-title">mcptrim <span class="badge badge-neutral">v0.1.0</span></h1>
+            <h1 class="brand-title">mcptrim <span class="badge badge-neutral">v0.1.1</span></h1>
             <p class="brand-sub">MCP tools/list token bloat auditor &amp; safe schema minifier</p>
           </div>
         </div>

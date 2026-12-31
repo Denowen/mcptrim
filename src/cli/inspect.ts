@@ -188,7 +188,7 @@ export async function fetchToolsFromHttp(
   const initRes = await postRpc('initialize', {
     protocolVersion: '2025-03-26',
     capabilities: {},
-    clientInfo: { name: 'mcptrim', version: '0.1.0' },
+    clientInfo: { name: 'mcptrim', version: '0.1.1' },
   });
   const serverInfo = initRes?.result?.serverInfo as { name?: string; version?: string } | undefined;
 
@@ -343,7 +343,7 @@ export async function fetchToolsFromStdio(
     const initRes = await sendRequest('initialize', {
       protocolVersion: '2025-03-26',
       capabilities: {},
-      clientInfo: { name: 'mcptrim', version: '0.1.0' },
+      clientInfo: { name: 'mcptrim', version: '0.1.1' },
     });
     const serverInfo = initRes.result?.serverInfo as { name?: string; version?: string } | undefined;
 

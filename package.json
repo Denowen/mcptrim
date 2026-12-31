@@ -1,6 +1,6 @@
 {
   "name": "mcptrim",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP tools/list token bloat auditor, linter & safe schema minifier — 100% client-side web app, CLI, and GitHub Action.",
   "type": "module",
   "license": "MIT",
@@ -55,6 +55,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "prepare": "npm run build:cli && npm run build:types",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {

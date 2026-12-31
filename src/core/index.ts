@@ -1,5 +1,5 @@
-export * from './types';
-export { McpParseError, parseMcpPayload, reconstructPayload, cloneJson } from './parser';
+export * from './types.js';
+export { McpParseError, parseMcpPayload, reconstructPayload, cloneJson } from './parser.js';
 export {
   TOKENIZER_CATALOG,
   TOKENIZER_IDS,
@@ -9,8 +9,8 @@ export {
   countTokens,
   createTokenCounter,
   countAllTokenizers,
-} from './tokenizer';
-export { walkSchema, formatSchemaType, inspectToolSchema } from './schemaWalker';
+} from './tokenizer.js';
+export { walkSchema, formatSchemaType, inspectToolSchema } from './schemaWalker.js';
 export {
   DEFAULT_THRESHOLDS,
   REDUNDANT_METADATA_KEYS,
@@ -19,8 +19,8 @@ export {
   detectProseEnum,
   computeMetadataWaste,
   runBloatRules,
-} from './rules';
-export { DEFAULT_TRIM_OPTIONS, computeLineDiff, trimMcpPayload } from './minifier';
-export { DEFAULT_MODEL_PRICING, DEFAULT_COST_INPUT, estimateMonthlyCosts } from './cost';
-export { MCPTRIM_VERSION, analyzeMcpTools } from './analyzer';
-export { formatMarkdownReport, formatJsonReport, formatSarifReport } from './formatters';
+} from './rules.js';
+export { DEFAULT_TRIM_OPTIONS, computeLineDiff, trimMcpPayload } from './minifier.js';
+export { DEFAULT_MODEL_PRICING, DEFAULT_COST_INPUT, estimateMonthlyCosts } from './cost.js';
+export { MCPTRIM_VERSION, analyzeMcpTools } from './analyzer.js';
+export { formatMarkdownReport, formatJsonReport, formatSarifReport } from './formatters.js';

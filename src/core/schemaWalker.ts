@@ -1,5 +1,5 @@
-import { isSchemaObject } from './parser';
-import type { JsonSchema, McpTool, ParameterAudit } from './types';
+import { isSchemaObject } from './parser.js';
+import type { JsonSchema, McpTool, ParameterAudit } from './types.js';
 
 export interface SchemaWalkContext {
   path: string;

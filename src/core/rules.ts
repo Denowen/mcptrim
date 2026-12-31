@@ -1,5 +1,5 @@
-import { isSchemaObject } from './parser';
-import { walkSchema } from './schemaWalker';
+import { isSchemaObject } from './parser.js';
+import { walkSchema } from './schemaWalker.js';
 import type {
   JsonSchema,
   LintFinding,
@@ -8,7 +8,7 @@ import type {
   RuleId,
   RuleThresholds,
   ToolAudit,
-} from './types';
+} from './types.js';
 
 export const DEFAULT_THRESHOLDS: RuleThresholds = {
   maxToolDescriptionChars: 300,

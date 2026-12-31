@@ -1,6 +1,6 @@
-import { cloneJson, isSchemaObject, reconstructPayload } from './parser';
-import { detectProseEnum, REDUNDANT_METADATA_KEYS } from './rules';
-import { countAllTokenizers, countTokens } from './tokenizer';
+import { cloneJson, isSchemaObject, reconstructPayload } from './parser.js';
+import { detectProseEnum, REDUNDANT_METADATA_KEYS } from './rules.js';
+import { countAllTokenizers, countTokens } from './tokenizer.js';
 import type {
   DiffLine,
   JsonSchema,
@@ -10,7 +10,7 @@ import type {
   TrimChange,
   TrimOptions,
   TrimResult,
-} from './types';
+} from './types.js';
 
 export const DEFAULT_TRIM_OPTIONS: TrimOptions = {
   stripMetadata: true,

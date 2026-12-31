@@ -1,5 +1,5 @@
-import { RULE_CATALOG, RULE_ORDER } from './rules';
-import type { AuditReport } from './types';
+import { RULE_CATALOG, RULE_ORDER } from './rules.js';
+import type { AuditReport } from './types.js';
 
 function formatNum(n: number): string {
   return n.toLocaleString('en-US');

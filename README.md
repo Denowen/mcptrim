@@ -66,7 +66,7 @@ npx mcptrim inspect --url "http://127.0.0.1:3000/mcp" --header "Authorization: B
 Sample output (`node dist/cli.js check benchmarks/samples/github-bloated.json --no-color`):
 
 ```text
-mcptrim v0.1.0  ·  Grade F (37/100)  ·  8 tools, 60 params (39 opt)
+mcptrim v0.1.1  ·  Grade F (37/100)  ·  8 tools, 60 params (39 opt)
 Tokenizer: OpenAI o200k_base [exact BPE]  ·  compact wire JSON
 Total:     2,188 tokens  (1.7% of 128K · 1.1% of 200K)
 Trimmed:   2,005 tokens  -183 (-8.4%)
@@ -144,7 +144,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: Denowen/mcptrim@v0.1.0
+      - uses: Denowen/mcptrim@v0.1.1
         with:
           file: path/to/tools.json
           max-tokens: '4000'

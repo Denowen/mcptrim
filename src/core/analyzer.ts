@@ -1,9 +1,9 @@
-import { estimateMonthlyCosts } from './cost';
-import { trimMcpPayload } from './minifier';
-import { parseMcpPayload } from './parser';
-import { computeMetadataWaste, DEFAULT_THRESHOLDS, RULE_CATALOG, RULE_ORDER, runBloatRules } from './rules';
-import { inspectToolSchema } from './schemaWalker';
-import { countAllTokenizers, createTokenCounter, TOKENIZER_CATALOG } from './tokenizer';
+import { estimateMonthlyCosts } from './cost.js';
+import { trimMcpPayload } from './minifier.js';
+import { parseMcpPayload } from './parser.js';
+import { computeMetadataWaste, DEFAULT_THRESHOLDS, RULE_CATALOG, RULE_ORDER, runBloatRules } from './rules.js';
+import { inspectToolSchema } from './schemaWalker.js';
+import { countAllTokenizers, createTokenCounter, TOKENIZER_CATALOG } from './tokenizer.js';
 import type {
   AuditOptions,
   AuditReport,
@@ -11,9 +11,9 @@ import type {
   ContextWindowUsage,
   RuleSummary,
   ToolAudit,
-} from './types';
+} from './types.js';
 
-export const MCPTRIM_VERSION = '0.1.0';
+export const MCPTRIM_VERSION = '0.1.1';
 
 function computeHealthScore(
   errorCount: number,

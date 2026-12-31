@@ -1,4 +1,4 @@
-import type { JsonSchema, McpTool, ParsedMcpPayload, PayloadFormat } from './types';
+import type { JsonSchema, McpTool, ParsedMcpPayload, PayloadFormat } from './types.js';
 
 export class McpParseError extends Error {
   constructor(message: string) {

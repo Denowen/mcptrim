@@ -19,7 +19,7 @@ describe('mcptrim CLI', () => {
   it('prints version with --version', () => {
     const res = spawnSync(process.execPath, [CLI_PATH, '--version'], { encoding: 'utf8' });
     expect(res.status).toBe(0);
-    expect(res.stdout.trim()).toBe('0.1.0');
+    expect(res.stdout.trim()).toBe('0.1.1');
   });
 
   it('exits 1 when token budget is exceeded and 0 when within budget', () => {

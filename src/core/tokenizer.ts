@@ -1,5 +1,5 @@
 import { countTokens as countO200k } from 'gpt-tokenizer/encoding/o200k_base';
-import type { TokenizerId, TokenizerInfo } from './types';
+import type { TokenizerId, TokenizerInfo } from './types.js';
 
 let cl100kCounter: ((text: string) => number) | null = null;
 let cl100kPromise: Promise<void> | null = null;
