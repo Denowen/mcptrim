@@ -3,13 +3,18 @@ import {
   countAllTokenizers,
   countTokens,
   createTokenCounter,
+  ensureTokenizerLoaded,
+  isTokenizerLoaded,
   TOKENIZER_CATALOG,
   TOKENIZER_IDS,
 } from '../src/core';
 
 describe('tokenizer', () => {
-  it('counts tokens accurately for o200k_base and cl100k_base', () => {
+  it('loads cl100k_base lazily and counts tokens accurately for o200k_base and cl100k_base', async () => {
     const sample = '{"name":"list_files","inputSchema":{"type":"object"}}';
+    expect(isTokenizerLoaded('o200k_base')).toBe(true);
+    await ensureTokenizerLoaded('cl100k_base');
+    expect(isTokenizerLoaded('cl100k_base')).toBe(true);
     expect(countTokens(sample, 'o200k_base')).toBeGreaterThan(5);
     expect(countTokens(sample, 'cl100k_base')).toBeGreaterThan(5);
     expect(countTokens('', 'o200k_base')).toBe(0);

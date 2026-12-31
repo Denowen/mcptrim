@@ -21,15 +21,16 @@ function computeHealthScore(
   infoCount: number,
   wasteRatio: number,
   totalTokens: number,
+  toolCount: number,
 ): { score: number; grade: AuditSummary['grade'] } {
-  let score = 100;
-  score -= errorCount * 12;
-  score -= warningCount * 4;
-  score -= infoCount * 1.5;
-  score -= Math.min(20, wasteRatio * 60);
-  if (totalTokens > 15_000) score -= 8;
-  else if (totalTokens > 8_000) score -= 4;
+  const scale = Math.max(1, Math.sqrt(toolCount));
+  const errorPenalty = Math.min(35, (errorCount / scale) * 14);
+  const warningPenalty = Math.min(35, (warningCount / scale) * 7);
+  const infoPenalty = Math.min(12, (infoCount / scale) * 2.5);
+  const wastePenalty = Math.min(18, wasteRatio * 45);
+  const sizePenalty = totalTokens > 15_000 ? 10 : totalTokens > 8_000 ? 5 : 0;
 
+  const score = 100 - errorPenalty - warningPenalty - infoPenalty - wastePenalty - sizePenalty;
   const rounded = Math.max(0, Math.min(100, Math.round(score)));
   let grade: AuditSummary['grade'];
   if (rounded >= 90) grade = 'A';
@@ -171,6 +172,7 @@ export function analyzeMcpTools(input: string | unknown, options?: AuditOptions)
     infoCount,
     wasteRatio,
     totalTokens,
+    tools.length,
   );
 
   const heaviest = tools[0];

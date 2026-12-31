@@ -4,6 +4,8 @@ export {
   TOKENIZER_CATALOG,
   TOKENIZER_IDS,
   isTokenizerId,
+  isTokenizerLoaded,
+  ensureTokenizerLoaded,
   countTokens,
   createTokenCounter,
   countAllTokenizers,

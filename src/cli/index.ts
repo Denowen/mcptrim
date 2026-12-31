@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import {
   analyzeMcpTools,
   DEFAULT_TRIM_OPTIONS,
+  ensureTokenizerLoaded,
   formatJsonReport,
   formatMarkdownReport,
   formatSarifReport,
@@ -236,6 +237,7 @@ async function runAuditOutput(text: string, source: string, args: ParsedArgs): P
     throw new Error(`Invalid --fail-on value "${failOnRaw}". Expected error | warning | none.`);
   }
 
+  await ensureTokenizerLoaded(tokenizer);
   const report = analyzeMcpTools(text, { tokenizer, compactJson });
   const failReasons = evaluateCheckResult(report, maxTokens, maxToolTokens, failOnRaw);
 
@@ -272,6 +274,7 @@ async function runTrim(args: ParsedArgs): Promise<number> {
     parsePositiveInt(getFlag(args, 'max-desc-chars'), '--max-desc-chars') ??
     DEFAULT_TRIM_OPTIONS.maxTruncatedChars;
 
+  await ensureTokenizerLoaded(tokenizer);
   const parsed = parseMcpPayload(text);
   const result = trimMcpPayload(
     parsed,

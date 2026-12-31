@@ -96,4 +96,20 @@ describe('mcptrim CLI', () => {
     expect(report.summary.toolCount).toBe(1);
     expect(report.tools[0]?.name).toBe('hello');
   });
+
+  it('supports cl100k_base tokenizer and aligns Bloat Rules Summary columns', () => {
+    const res = spawnSync(
+      process.execPath,
+      [CLI_PATH, 'check', BLOATED, '--tokenizer', 'cl100k_base', '--no-color'],
+      { encoding: 'utf8' },
+    );
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('OpenAI cl100k_base');
+
+    // Every MCP00x rule line should align its "~" waste marker at the exact same column.
+    const ruleLines = res.stdout.split('\n').filter((line) => /^\s+MCP00[1-6]\s/.test(line));
+    expect(ruleLines).toHaveLength(6);
+    const tildeCols = new Set(ruleLines.map((line) => line.indexOf('~')));
+    expect(tildeCols.size).toBe(1);
+  });
 });

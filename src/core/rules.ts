@@ -160,7 +160,11 @@ function cleanCandidateToken(raw: string): string | null {
   return token;
 }
 
-function parseValueList(listStr: string, requireQuotedOrDelimited: boolean): string[] | null {
+function parseValueList(
+  listStr: string,
+  requireQuotedOrDelimited: boolean,
+  allowUnquotedLowercase = false,
+): string[] | null {
   // Trim trailing parenthetical notes like "(default: 'open')"
   const stripped = listStr.replace(/\s*\([^)]*\)\s*$/, '').trim();
   if (!stripped) return null;
@@ -208,13 +212,21 @@ function parseValueList(listStr: string, requireQuotedOrDelimited: boolean): str
   }
 
   if (values.length < 2 || values.length > 15) return null;
-  // Require at least half the items to look like code/quoted values or pipe-separated tokens
-  if (!stripped.includes('|') && uppercaseOrCodeCount < Math.ceil(values.length * 0.5)) {
+  // Soft cues ("can be", "either") require code/quoted/pipe tokens to avoid prose false positives.
+  // Explicit enumeration cues ("one of", "must be", "allowed values", etc.) allow unquoted identifiers.
+  if (
+    !allowUnquotedLowercase &&
+    !stripped.includes('|') &&
+    uppercaseOrCodeCount < Math.ceil(values.length * 0.5)
+  ) {
     return null;
   }
 
   return values;
 }
+
+const EXPLICIT_ENUM_CUE_PREFIX =
+  /\b(?:one of|must be|valid values?|allowed values?|supported values?|possible values?|accepted values?|options?|choices?)\b/i;
 
 /**
  * High-precision detector for discrete enum values written in prose.
@@ -225,10 +237,11 @@ export function detectProseEnum(schema: JsonSchema): ProseEnumMatch | null {
   const desc = schema.description;
   if (typeof desc !== 'string' || desc.length < 10) return null;
 
-  // 1. Explicit cue phrase ("one of: 'a', 'b', or 'c'", "Allowed values: asc, desc")
+  // 1. Explicit cue phrase ("one of: 'a', 'b', or 'c'", "Must be one of: open, closed, all")
   const cueMatch = PROSE_ENUM_CUE_REGEX.exec(desc);
   if (cueMatch && cueMatch[1]) {
-    const values = parseValueList(cueMatch[1], false);
+    const allowUnquoted = EXPLICIT_ENUM_CUE_PREFIX.test(cueMatch[0]);
+    const values = parseValueList(cueMatch[1], false, allowUnquoted);
     if (values) {
       const matchedClause = cueMatch[0].trim();
       const cleaned = desc

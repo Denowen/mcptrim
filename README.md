@@ -45,6 +45,8 @@ Supported payload shapes:
 
 ### CLI Usage
 
+> Before npm publication, you can run directly from GitHub via `npx github:Denowen/mcptrim ...` (or locally with `node dist/cli.js ...`).
+
 ```bash
 # Audit a tools/list snapshot and fail CI if over budget
 npx mcptrim check tools.json --max-tokens 4000
@@ -59,6 +61,28 @@ npx mcptrim trim tools.json --stats -o tools.trimmed.json
 # Inspect a live stdio or Streamable HTTP MCP server directly
 npx mcptrim inspect --cmd "npx -y @modelcontextprotocol/server-filesystem ." --save snapshot.json
 npx mcptrim inspect --url "http://127.0.0.1:3000/mcp" --header "Authorization: Bearer $TOKEN" --max-tokens 6000
+```
+
+Sample output (`node dist/cli.js check benchmarks/samples/github-bloated.json --no-color`):
+
+```text
+mcptrim v0.1.0  ·  Grade F (37/100)  ·  8 tools, 60 params (39 opt)
+Tokenizer: OpenAI o200k_base [exact BPE]  ·  compact wire JSON
+Total:     2,188 tokens  (1.7% of 128K · 1.1% of 200K)
+Trimmed:   2,005 tokens  -183 (-8.4%)
+
+Top 8 Tools by Token Cost
+  search_issues_and_prs     ██████████████████████     847  38.7%  p:26 d:5
+  create_issue              ███████░░░░░░░░░░░░░░░     263  12.0%  p:5 d:2
+  list_workflow_runs        ██████░░░░░░░░░░░░░░░░     212   9.7%  p:6 d:1
+
+Bloat Rules Summary
+  MCP001  Overly Long Description           2 hit(s)     ~65 tok
+  MCP002  Duplicate Parameter Description   7 hit(s)     ~324 tok
+  MCP003  Prose Enum List                   8 hit(s)     ~49 tok
+  MCP004  Deeply Nested Schema              1 hit(s)     ~36 tok
+  MCP005  Redundant Schema Metadata         6 hit(s)     ~182 tok
+  MCP006  Too Many Optional Parameters      1 hit(s)     ~110 tok
 ```
 
 Exit codes: `0` pass · `1` budget/lint threshold failed · `2` usage or parse error.

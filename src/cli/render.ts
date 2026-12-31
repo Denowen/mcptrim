@@ -85,16 +85,18 @@ export function renderTerminalReport(report: AuditReport, opts: RenderOptions = 
   // Bloat rules summary
   lines.push(c.bold('Bloat Rules Summary'));
   for (const rs of report.ruleSummaries) {
+    const rawStatus = rs.count === 0 ? 'clean' : `${rs.count} hit(s)`;
+    const paddedStatus = padRight(rawStatus, 11);
     const status =
       rs.count === 0
-        ? c.green('clean')
+        ? c.green(paddedStatus)
         : rs.errors > 0
-          ? c.red(`${rs.count} hit(s)`)
+          ? c.red(paddedStatus)
           : rs.warnings > 0
-            ? c.yellow(`${rs.count} hit(s)`)
-            : c.cyan(`${rs.count} hit(s)`);
+            ? c.yellow(paddedStatus)
+            : c.cyan(paddedStatus);
     lines.push(
-      `  ${c.bold(rs.rule.id)}  ${padRight(rs.rule.title, 30)}  ${padRight(status, 20)}  ${c.dim(`~${fmt(rs.estimatedWasteTokens)} tok`)}`,
+      `  ${c.bold(rs.rule.id)}  ${padRight(rs.rule.title, 32)}  ${status}  ${c.dim(`~${fmt(rs.estimatedWasteTokens)} tok`)}`,
     );
   }
 

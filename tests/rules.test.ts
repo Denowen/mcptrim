@@ -37,6 +37,13 @@ describe('bloat rules (MCP001-MCP006)', () => {
     });
     expect(match2?.values).toEqual(['asc', 'desc']);
 
+    // Unquoted lowercase prose enum with explicit cue -> MUST detect
+    const match3 = detectProseEnum({
+      type: 'string',
+      description: 'Filter state. Must be one of: open, closed, all.',
+    });
+    expect(match3?.values).toEqual(['open', 'closed', 'all']);
+
     // Already has enum -> must skip
     expect(
       detectProseEnum({

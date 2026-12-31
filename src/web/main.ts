@@ -2,7 +2,9 @@ import {
   analyzeMcpTools,
   DEFAULT_COST_INPUT,
   DEFAULT_TRIM_OPTIONS,
+  ensureTokenizerLoaded,
   formatMarkdownReport,
+  isTokenizerLoaded,
   TOKENIZER_CATALOG,
   TOKENIZER_IDS,
   type AuditReport,
@@ -244,7 +246,7 @@ export function mountApp(root: HTMLElement): void {
           <span class="kpi-label">Total Tokens</span>
           <div class="kpi-value tabular">${formatInt(summary.totalTokens)}</div>
           <span class="kpi-sub tabular">${ctx128 ? `${ctx128.beforePercent.toFixed(1)}% of 128K` : ''}${ctx200 ? ` · ${ctx200.beforePercent.toFixed(1)}% of 200K` : ''}</span>
-          <div class="context-bar-track"><div class="context-bar-fill" style="width:${Math.min(100, Math.max(2, (ctx128?.beforePercent ?? 0) * 2)).toFixed(1)}%"></div></div>
+          <div class="context-bar-track" title="${ctx128 ? `${ctx128.beforePercent.toFixed(1)}% of 128K context window` : ''}"><div class="context-bar-fill" style="width:${Math.min(100, Math.max(1.5, ctx128?.beforePercent ?? 0)).toFixed(1)}%"></div></div>
         </div>
 
         <div class="kpi-card">
@@ -472,9 +474,21 @@ export function mountApp(root: HTMLElement): void {
   });
 
   tokenizerSelect.addEventListener('change', () => {
-    state.tokenizer = tokenizerSelect.value as TokenizerId;
-    recompute();
-    renderResults();
+    const next = tokenizerSelect.value as TokenizerId;
+    state.tokenizer = next;
+    if (isTokenizerLoaded(next)) {
+      recompute();
+      renderResults();
+      return;
+    }
+    tokenizerBadge.textContent = 'loading…';
+    tokenizerBadge.className = 'badge badge-neutral';
+    void ensureTokenizerLoaded(next).then(() => {
+      if (state.tokenizer === next) {
+        recompute();
+        renderResults();
+      }
+    });
   });
 
   themeBtn.addEventListener('click', () => {

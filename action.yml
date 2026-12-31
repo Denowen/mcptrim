@@ -71,11 +71,11 @@ runs:
           ARGS+=(--max-tool-tokens "$INPUT_MAX_TOOL_TOKENS")
         fi
 
-        if [[ -f "${{ github.action_path }}/dist/cli.js" ]]; then
-          CLI=(node "${{ github.action_path }}/dist/cli.js")
-        else
-          CLI=(npx --yes mcptrim@0.1.0)
+        if [[ ! -f "${{ github.action_path }}/dist/cli.js" || ! -d "${{ github.action_path }}/node_modules/gpt-tokenizer" ]]; then
+          npm --prefix "${{ github.action_path }}" ci --silent
+          npm --prefix "${{ github.action_path }}" run build:cli --silent
         fi
+        CLI=(node "${{ github.action_path }}/dist/cli.js")
 
         JSON_REPORT=$("${CLI[@]}" check "$INPUT_FILE" --tokenizer "$INPUT_TOKENIZER" --format json)
         echo "$JSON_REPORT" | node -e "

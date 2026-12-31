@@ -1,6 +1,8 @@
-import { countTokens as countCl100k } from 'gpt-tokenizer/encoding/cl100k_base';
 import { countTokens as countO200k } from 'gpt-tokenizer/encoding/o200k_base';
 import type { TokenizerId, TokenizerInfo } from './types';
+
+let cl100kCounter: ((text: string) => number) | null = null;
+let cl100kPromise: Promise<void> | null = null;
 
 export const TOKENIZER_CATALOG: Record<TokenizerId, TokenizerInfo> = {
   o200k_base: {
@@ -17,7 +19,7 @@ export const TOKENIZER_CATALOG: Record<TokenizerId, TokenizerInfo> = {
     provider: 'OpenAI',
     models: 'GPT-4, GPT-3.5-turbo, text-embedding-3',
     accuracy: 'exact',
-    note: 'Exact local BPE count via gpt-tokenizer (cl100k_base).',
+    note: 'Exact local BPE count via gpt-tokenizer (cl100k_base, lazy-loaded).',
   },
   claude_approx: {
     id: 'claude_approx',
@@ -48,6 +50,28 @@ export function isTokenizerId(value: string): value is TokenizerId {
   return value in TOKENIZER_CATALOG;
 }
 
+/**
+ * Returns true if the requested tokenizer's exact encoder is already loaded in memory.
+ */
+export function isTokenizerLoaded(id: TokenizerId): boolean {
+  if (id === 'cl100k_base') return cl100kCounter !== null;
+  return true;
+}
+
+/**
+ * Lazily loads optional BPE vocabularies (currently cl100k_base) so the initial
+ * web bundle only ships o200k_base upfront.
+ */
+export async function ensureTokenizerLoaded(id: TokenizerId): Promise<void> {
+  if (id !== 'cl100k_base' || cl100kCounter !== null) return;
+  if (!cl100kPromise) {
+    cl100kPromise = import('gpt-tokenizer/encoding/cl100k_base').then((mod) => {
+      cl100kCounter = mod.countTokens;
+    });
+  }
+  await cl100kPromise;
+}
+
 function isJsonHeavy(text: string): boolean {
   const sample = text.length > 2000 ? text.slice(0, 2000) : text;
   if (sample.length === 0) return false;
@@ -67,7 +91,9 @@ function rawCount(text: string, tokenizer: TokenizerId): number {
     case 'o200k_base':
       return countO200k(text);
     case 'cl100k_base':
-      return countCl100k(text);
+      if (cl100kCounter) return cl100kCounter(text);
+      // Temporary estimate if called synchronously before ensureTokenizerLoaded('cl100k_base').
+      return Math.round(countO200k(text) * 1.03);
     case 'claude_approx': {
       const base = countO200k(text);
       const factor = isJsonHeavy(text) ? 1.08 : 1.04;
@@ -118,7 +144,7 @@ export function countAllTokenizers(text: string): Record<TokenizerId, number> {
     };
   }
   const o200k = countO200k(text);
-  const cl100k = countCl100k(text);
+  const cl100k = cl100kCounter ? cl100kCounter(text) : Math.round(o200k * 1.03);
   const jsonHeavy = isJsonHeavy(text);
   return {
     o200k_base: o200k,
